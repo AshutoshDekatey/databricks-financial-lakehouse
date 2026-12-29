@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 development — M4 citation-schema fix
+
+- Record the owner's 5/6 native search and live LLM evaluation.
+- Constrain policy, data IDs and action to a per-request schema; provide only the primary retrieved policy to generation, and retain the original retrieval audit.
+- Verify exact citations and fail closed if the primary policy is absent. Add regression tests; full live acceptance pending.
+
 ## 0.2.0 development — M4 response-validation fix
 
 - Increase the response token budget and configure low reasoning effort for GPT-OSS; log finish reason and token usage.

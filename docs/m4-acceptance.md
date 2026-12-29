@@ -20,6 +20,8 @@ retrieval-augmented generation, not an autonomous multi-agent system.
 ## 1. Synchronize the Git folder
 
 Pull branch `financial-intelligence-v0.2` in the Databricks Git folder.
+Restart the Python session after pulling so imported modules do not retain
+stale definitions. Re-run the notebook from the first cell.
 Keep M2 schema `workspace.fi_m2_demo02` and M3 schema
 `workspace.fi_m3_demo03` intact. M3 risk serving endpoint is not needed.
 
@@ -89,6 +91,10 @@ Do not claim a pass until the acceptance report confirms it.
 | Missing transaction | Abstain without generation |
 | Prompt injection | Abstain without generation |
 
+The request-specific response schema enumerates the required retrieved policy,
+actual data IDs, and permitted action. Only the primary retrieved policy is
+passed to generation; the full retrieval result remains in the audit. The
+validator still checks exact citations and abstains if that policy is missing.
 The evaluation checks expected fixture evidence, required policy citation,
 data IDs, permitted action, schema, and no inference on abstentions. It
 does not prove every natural-language claim true or cover all attacks.

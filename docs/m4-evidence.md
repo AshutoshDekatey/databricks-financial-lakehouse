@@ -48,3 +48,28 @@ OK
 
 All notebook and module source also compiled. Full Databricks evaluation
 and infrastructure cleanup remain pending.
+
+## Owner-reported 5/6 Databricks run and citation-schema regression
+
+After restarting Python to load the latest source, the owner reported
+five of six cases passed in VECTOR mode; all four model calls had
+finish reason `stop`. Correction, settlement, quarantine, missing
+transaction and injection passed. Risk failed with a missing or
+fabricated policy citation; no raw risk output was supplied. This
+indicates the existing citation guard rejected the generated output,
+not that the required policy was absent (generation ran only after
+the required policy had been retrieved).
+
+The fix uses a request-specific schema with enum values for the actual
+policy, data IDs and action, and only the required retrieved policy is
+passed to the model. The validator retains its fail-closed behavior.
+Offline verification:
+
+```text
+PYTHONPATH=src python -m unittest discover -s tests -p 'test_m4.py' -v
+Ran 13 tests in 0.018s
+OK
+```
+
+Notebook and Python source compilation passed. Full live acceptance
+and resource cleanup remain pending.

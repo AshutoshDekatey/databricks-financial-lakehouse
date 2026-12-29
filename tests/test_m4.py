@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import unittest
 from lakehouse.m4_investigation import (
-    EVAL_CASES, POLICIES, RULES, evaluate_case, index_spec, investigate,
+    EVAL_CASES, POLICIES, RULES, OUTPUT_SCHEMA, chat_payload, evaluate_case, index_spec, investigate,
     lexical_retrieve, parse_search_result, route,
 )
 
@@ -97,6 +97,43 @@ class M4Tests(unittest.TestCase):
         ):
             with self.subTest(summary=summary), self.assertRaisesRegex(ValueError, "unsupported numeric or identifier"):
                 investigate(question, lexical_retrieve, read_stub, lambda p: response(p) | {"summary": summary})
+
+    def test_request_specific_schema_and_primary_policy(self):
+        # Relevant retrieval can include distractor policies; only the retrieved
+        # required policy is passed to generation for this single-intent tool.
+        req = route("Explain risk score for t1")
+        candidates = [p for p in POLICIES if p["policy_id"] in ("P-HUMAN", "P-RISK", "P-SETTLEMENT")]
+        raw = chat_payload("Explain risk score for t1", req, candidates, read_stub(req))
+        schema = raw["response_format"]["json_schema"]["schema"]
+        context = json.loads(raw["messages"][1]["content"])
+        self.assertEqual(schema["properties"]["policy_ids"]["items"]["enum"], ["P-RISK"])
+        self.assertEqual(schema["properties"]["data_ids"]["items"]["enum"], ["D-RISK-1"])
+        self.assertEqual(schema["properties"]["action"]["enum"], ["REVIEW"])
+        self.assertEqual(context["required_policy_ids"], ["P-RISK"])
+        self.assertEqual(context["required_data_ids"], ["D-RISK-1"])
+        self.assertEqual([p["policy_id"] for p in context["policies"]], ["P-RISK"])
+        # No cross-request schema mutation.
+        self.assertNotIn("enum", OUTPUT_SCHEMA["properties"]["policy_ids"]["items"])
+        correction = route("Investigate t1")
+        p = chat_payload("Investigate t1", correction, POLICIES, read_stub(correction))
+        self.assertEqual(p["response_format"]["json_schema"]["schema"]["properties"]["policy_ids"]["items"]["enum"], ["P-CORRECTION"])
+        self.assertEqual(schema["properties"]["policy_ids"]["items"]["enum"], ["P-RISK"])
+
+    def test_risk_citations_fail_closed(self):
+        candidates = [p for p in POLICIES if p["policy_id"] in ("P-HUMAN", "P-RISK", "P-SETTLEMENT")]
+        question = "Explain risk score for t1"
+        result = investigate(question, lambda _: candidates, read_stub, response)
+        self.assertEqual(result["policy_ids"], ["P-RISK"])
+        self.assertEqual(set(result["retrieved_policy_ids"]), {"P-RISK", "P-HUMAN", "P-SETTLEMENT"})
+        for ids in ([], ["P-HUMAN"], ["P-RISK", "P-FAKE"], ["P-RISK", "P-SETTLEMENT"]):
+            with self.subTest(ids=ids), self.assertRaisesRegex(ValueError, "Missing or fabricated policy citation"):
+                investigate(question, lambda _: candidates, read_stub,
+                            lambda p: response(p) | {"policy_ids": ids})
+        # Missing required policy never triggers generation even when another
+        # plausible policy was retrieved.
+        result = investigate(question, lambda _: [p for p in candidates if p["policy_id"] != "P-RISK"],
+                             read_stub, lambda _: self.fail("Must not generate"))
+        self.assertEqual(result["status"], "INSUFFICIENT_EVIDENCE")
 
     def test_stale_index_rejected(self):
         p = POLICIES[0]
