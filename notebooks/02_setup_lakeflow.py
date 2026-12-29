@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # MAGIC %md
 # MAGIC # M2 — Create the triggered Lakeflow pipeline and Job
 # MAGIC Uses your existing Free Edition workspace and M1 landing volume. No credentials
@@ -6,6 +10,7 @@
 # MAGIC Set confirmation to CREATE_M2 only after reviewing the printed target.
 
 # COMMAND ----------
+
 import json
 import sys
 from pathlib import Path
@@ -27,6 +32,7 @@ dbutils.widgets.text("run_id", "demo02")
 dbutils.widgets.text("confirmation", "PREVIEW")
 
 # COMMAND ----------
+
 catalog = identifier(dbutils.widgets.get("catalog"))
 volume = dbutils.widgets.get("landing_volume")
 run_id = identifier(dbutils.widgets.get("run_id"))
@@ -41,6 +47,7 @@ print(f"Job: {job_name}; schedule PAUSED; target schema: {catalog}.{schema}")
 assert dbutils.widgets.get("confirmation") == "CREATE_M2", "Preview only. Set confirmation=CREATE_M2 and rerun to create."
 
 # COMMAND ----------
+
 from databricks.sdk import WorkspaceClient
 from databricks.sdk.errors import NotFound
 w = WorkspaceClient()
@@ -85,6 +92,7 @@ else:
     print("Created pipeline:", pipeline_id)
 
 # COMMAND ----------
+
 desired_job = job_spec(pipeline_id, seed, verify, catalog, volume, run_id)
 if jobs:
     # Do not reset an existing job or its schedule; operator reviews settings in UI.
