@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 development — M4
+
+- Preserve the owner's tested M3 CPU dependencies and serving race fixes.
+- Remove the stray M1 stage expression and move manual volume creation and deliberate corruption to documentation; normal runs do not corrupt Gold.
+- Add synthetic policy Delta table, optional triggered Databricks AI Search index, fixed read-only Spark tools, and structured LLM responses with evidence IDs.
+- Add MLflow traces, six live evaluation scenarios, eight offline regression tests and explicit resource cleanup.
+- Record M3 owner verification and endpoint deletion; M4 Databricks execution remains pending.
+
 ## 0.2.0 development — M3
 
 - Record owner-confirmed M2 Job runs and failed-task repair.

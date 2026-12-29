@@ -10,10 +10,9 @@
 
 # COMMAND ----------
 
-# MAGIC %sql
-# MAGIC CREATE VOLUME IF NOT EXISTS workspace.default.fi_landing;
-# MAGIC
-# MAGIC CREATE VOLUME IF NOT EXISTS workspace.default.fi_checkpoint;
+# MAGIC %md
+# MAGIC If needed, create the landing and checkpoint volumes separately in SQL.
+# MAGIC Use the catalog/schema configured in the widgets. See docs/m1-acceptance.md.
 
 # COMMAND ----------
 
@@ -38,15 +37,6 @@ dbutils.widgets.text("landing_volume", "/Volumes/workspace/default/fi_landing")
 dbutils.widgets.text("checkpoint_volume", "/Volumes/workspace/default/fi_checkpoint")
 dbutils.widgets.text("run_id", "demo01")
 dbutils.widgets.dropdown("stage", "batch1", ["batch1", "batch2", "batch3", "replay"])
-
-# COMMAND ----------
-
-stage
-
-# COMMAND ----------
-
-# MAGIC %md
-# MAGIC
 
 # COMMAND ----------
 
@@ -97,12 +87,6 @@ display(p.table("quarantine").select("source_file", "raw_json", "reasons"))
 
 # COMMAND ----------
 
-# Deliberately introduce an incorrect settlement amount
-spark.sql(f"""
-    UPDATE {p.name('gold_settlement')}
-    SET amount_minor = amount_minor + 1
-    WHERE currency = 'EUR'
-""")
-
-# Check whether reconciliation detects the error
-print(p.reconcile())
+# MAGIC %md
+# MAGIC The deliberate corruption/recovery exercise is documented in docs/m1-acceptance.md.
+# MAGIC Do not include a mutation in normal notebook runs.

@@ -4,8 +4,8 @@ Independent engineering portfolio project built on the
 [verified v0.1 Financial Data Lakehouse](docs/versions/v0.1-readme.md).
 Uses deterministic synthetic financial transactions, never real customer data.
 
-**Current delivery: M3 — payment exception-risk feature engineering, XGBoost, MLflow and serving workflow implemented; all 11 local regression tests passed; Databricks acceptance pending.**
-M1 and M2 accepted by the project owner on managed Unity Catalog storage.
+**Current delivery: M4 — grounded financial investigation, Databricks AI Search, structured LLM responses and MLflow evaluation implemented; focused offline tests passed; Databricks acceptance pending.**
+M1 and M2 accepted by the project owner on managed Unity Catalog storage; M3 training/serving and endpoint deletion verified by the owner.
 This branch is a work in progress; later architecture is planned, not implemented.
 
 ## Architecture and milestone gates
@@ -14,8 +14,8 @@ This branch is a work in progress; later architecture is planned, not implemente
 |---|---|---|
 | M1 | Governed ingestion and reconciliation: Unity Catalog volumes, Auto Loader, PySpark, managed Delta tables, Spark SQL, quarantine and checkpoint replay | Owner verified (managed storage); external S3 open |
 | M2 | Lakeflow declarative pipelines and Jobs: dependencies, quality checks, retries, job schedules, incremental processing and backfill | Owner verified; repair run reported successful |
-| M3 | Financial feature engineering, time-aware train/test splits, XGBoost, MLflow experiments, registry/versioning and model serving | Implemented; all local regression tests passed; Databricks acceptance pending |
-| M4 | Grounded AI financial investigation and explanation, evidence retrieval, structured responses and evaluation | Planned |
+| M3 | Financial feature engineering, time-aware train/test splits, XGBoost, MLflow experiments, registry/versioning and model serving | Owner verified training/serving; endpoint deleted |
+| M4 | Databricks AI Search (triggered Delta Sync), read-only financial evidence tools, structured LLM answers, MLflow tracing and evaluation | Implemented; 8 focused offline tests passed; Databricks acceptance pending |
 | M5 | Declarative Automation Bundles, deployment configuration, identity/permissions, end-to-end test, resource cleanup | Planned |
 
 M1 design:
@@ -46,6 +46,18 @@ The fallback verifies Databricks/Unity Catalog functionality but **not external
 AWS S3 connectivity**. External AWS S3 is deliberately not provisioned here.
 No real financial/PII data, production deployment or benchmark is claimed.
 See [M1 evidence](docs/m1-evidence.md) for the owner-reported result.
+
+## Run M4
+
+Follow [M4 acceptance guide](docs/m4-acceptance.md). Investigate actual M2
+settlements, corrections and quarantine, and M3 synthetic exception-risk
+scores using read-only Spark tools and the synthetic policy corpus.
+Databricks AI Search retrieves policies via a triggered Delta Sync index;
+an existing chat endpoint generates structured explanations. Validated
+citations, exact data evidence, abstention, MLflow traces and an evaluation
+artifact make the investigation auditable. Explicit keyword-only fallback
+is available if native AI Search is unavailable; it does not verify AI Search.
+Delete the demo search resources after testing.
 
 ## Run M3
 
@@ -98,8 +110,13 @@ Local tests use Spark's text streaming source, Delta managed tables and
 checkpoints, M2 DataFrame transformations, XGBoost and a local MLflow registry.
 They do **not** emulate Databricks Auto Loader, Unity Catalog, Lakeflow, Jobs,
 Model Serving or S3.
+M4 focused offline tests: `PYTHONPATH=src python -m unittest discover -s tests -p test_m4.py -v`
+(8 passed); search and LLM are mocked. See [M4 evidence](docs/m4-evidence.md).
 
 ## Documentation
+
+- [M4 setup, evaluation and cleanup](docs/m4-acceptance.md)
+- [M4 execution evidence](docs/m4-evidence.md)
 
 - [M3 training, registry and serving](docs/m3-acceptance.md)
 - [M3 execution evidence](docs/m3-evidence.md)

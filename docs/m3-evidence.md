@@ -49,10 +49,21 @@ python -m pytest -q
 
 All M1, M2 and M3 local regression tests passed in the same run.
 
-## Databricks verification — pending
+## Databricks verification — owner reported
 
-Run the [M3 acceptance](m3-acceptance.md) notebooks in the existing workspace.
-Local tests do not execute UC feature-table DDL or remote MLflow Registry,
-serverless notebooks, endpoint provisioning, REST inference, or cleanup.
+The project owner confirmed the M3 notebooks worked after correcting a type
+error and a timing race. The owner pushed their corrected notebooks in
+commit `d2ac157d6583e43490cf05023f7816e2b0c96e96`. The owner supplied the
+serving configuration for `fi-m3-demo03-risk`: registered model version 1,
+CPU Small, scale-to-zero enabled. They supplied the cleanup marker:
+
+```text
+M3_ENDPOINT_DELETED: fi-m3-demo03-risk
+```
+
+The exact remote training metrics and serving-parity payload were not
+provided; the numeric metrics above remain local synthetic results only.
+Local tests do not execute UC feature-table DDL, remote registry, serverless
+notebooks, endpoint provisioning, REST inference, or cleanup.
 No real financial predictive efficacy, online lookup or external S3 access
 is claimed.
