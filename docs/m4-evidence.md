@@ -19,3 +19,32 @@ commit; the full Spark suite was not rerun in this checkout. These focused
 tests do not call real Unity Catalog, AI Search, model-serving or MLflow
 tracing APIs. Databricks owner acceptance remains pending. Native vector
 search must be verified separately from the explicit lexical fallback.
+
+## Owner-reported partial Databricks execution
+
+The owner ran native VECTOR retrieval and the GPT-OSS-20B endpoint. Four
+live calls were issued; three of six acceptance cases passed. Initially,
+three generated responses were empty or incomplete JSON at the 500-token
+budget. With a 2,048-token budget and low reasoning effort, all four
+calls reported finish reason `stop`, but three cases were rejected by the
+original overly broad no-digits validation. A subsequent live ASK
+returned the correct transaction t1 correction, version 1 to 2 and
+10,000 to 12,000 minor units, with the required citations and action.
+This response is now covered by an offline regression test; it is not
+a complete M4 acceptance result.
+
+The revised validator allows matching record literals and rounded risk
+displays while rejecting unsupported numeric references. The summary
+still requires schema, citation, action and length validation; matching
+literals alone do not guarantee semantic correctness.
+
+## Response-validation regression — 2026-12-29
+
+```text
+PYTHONPATH=src python -m unittest discover -s tests -p 'test_m4.py' -v
+Ran 11 tests in 0.008s
+OK
+```
+
+All notebook and module source also compiled. Full Databricks evaluation
+and infrastructure cleanup remain pending.

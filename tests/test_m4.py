@@ -14,8 +14,9 @@ def evidence(data_id, **record):
 
 def read_stub(req):
     if req.intent == "transaction" and req.transaction_id == "t1":
-        return [evidence("D-EVENT-1", v=1, amount=10000), evidence("D-EVENT-2", v=2, amount=12000),
-                evidence("D-CURRENT-1", v=2, amount=12000)]
+        return [evidence("D-EVENT-1", transaction_id="t1", event_id="e1", v=1, amount=10000),
+                evidence("D-EVENT-2", transaction_id="t1", event_id="e3", v=2, amount=12000),
+                evidence("D-CURRENT-1", transaction_id="t1", event_id="e3", v=2, amount=12000)]
     if req.intent == "settlement":
         return [evidence("D-SETTLEMENT-1", settlement_date="2026-01-02", currency="USD",
                          amount_minor="12000", transaction_count=1)]
@@ -60,6 +61,42 @@ class M4Tests(unittest.TestCase):
                     {"action": "AUTHORIZE"}, {"summary": "The amount is 99"}, {"data_ids": []}):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 investigate("Investigate t1", lexical_retrieve, read_stub, lambda p: response(p) | bad)
+
+    def test_live_correction_response_regression(self):
+        # Exact response text supplied by project owner from a real model call.
+        summary = ("The transaction t1 was corrected by updating its event from version 1 to version 2, "
+                   "increasing the amount from 10000 to 12000. The latest event record supersedes "
+                   "the earlier one, so the current settlement uses the updated amount.")
+        def generate(payload):
+            self.assertEqual(payload["max_tokens"], 2048)
+            return json.dumps(response(payload) | {"summary": summary})
+        actual = investigate("Why did transaction t1 change?", lexical_retrieve, read_stub, generate)
+        self.assertEqual(actual["summary"], summary)
+        self.assertTrue(evaluate_case(EVAL_CASES[0], actual)["passed"])
+
+    def test_grounded_formatted_numeric_references(self):
+        for question, summary in (
+            ("Why did t1 change?", "Transaction t1 changed from v1 to v2, 10,000 to 12,000 minor units."),
+            ("USD settlement 2026-01-02", "The 2026-01-02 USD settlement contains 1 transaction for 12,000 minor units."),
+            ("Explain the risk score of t1", "The synthetic score for t1 (m2_t1) is .7 (70%), above the threshold of 0.32."),
+        ):
+            with self.subTest(question=question):
+                actual = investigate(question, lexical_retrieve, read_stub, lambda p: response(p) | {"summary": summary})
+                self.assertEqual(actual["status"], "ANSWERED")
+
+    def test_unsupported_numeric_references_rejected(self):
+        for question, summary in (
+            ("Why did t1 change?", "Transaction t99 changed to 12,000."),
+            ("Why did t1 change?", "The new amount was 10001."),
+            ("Why did t1 change?", "The new amount was 12,001."),
+            ("USD settlement 2026-01-02", "The settlement occurred on 2026-01-03."),
+            ("USD settlement 2026-01-02", "The settlement occurred in 2026."),
+            ("Explain the risk score of t1", "The synthetic score is 71%."),
+            ("Why did t1 change?", "The new amount increased by 2000."),
+            ("Why did t1 change?", "The unrecognized reference 123abc was found."),
+        ):
+            with self.subTest(summary=summary), self.assertRaisesRegex(ValueError, "unsupported numeric or identifier"):
+                investigate(question, lexical_retrieve, read_stub, lambda p: response(p) | {"summary": summary})
 
     def test_stale_index_rejected(self):
         p = POLICIES[0]

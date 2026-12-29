@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 development — M4 response-validation fix
+
+- Increase the response token budget and configure low reasoning effort for GPT-OSS; log finish reason and token usage.
+- Validate numeric and identifier references against record evidence rather than rejecting all digits.
+- Add regression coverage for the actual live correction response and fabricated numeric references; final live evaluation pending.
+
 ## 0.2.0 development — M4
 
 - Preserve the owner's tested M3 CPU dependencies and serving race fixes.

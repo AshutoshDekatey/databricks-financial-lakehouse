@@ -15,7 +15,7 @@ This branch is a work in progress; later architecture is planned, not implemente
 | M1 | Governed ingestion and reconciliation: Unity Catalog volumes, Auto Loader, PySpark, managed Delta tables, Spark SQL, quarantine and checkpoint replay | Owner verified (managed storage); external S3 open |
 | M2 | Lakeflow declarative pipelines and Jobs: dependencies, quality checks, retries, job schedules, incremental processing and backfill | Owner verified; repair run reported successful |
 | M3 | Financial feature engineering, time-aware train/test splits, XGBoost, MLflow experiments, registry/versioning and model serving | Owner verified training/serving; endpoint deleted |
-| M4 | Databricks AI Search (triggered Delta Sync), read-only financial evidence tools, structured LLM answers, MLflow tracing and evaluation | Implemented; 8 focused offline tests passed; Databricks acceptance pending |
+| M4 | Databricks AI Search (triggered Delta Sync), read-only financial evidence tools, structured LLM answers, MLflow tracing and evaluation | Implemented; 11 focused offline tests passed; partial Databricks run; final acceptance pending |
 | M5 | Declarative Automation Bundles, deployment configuration, identity/permissions, end-to-end test, resource cleanup | Planned |
 
 M1 design:
@@ -111,7 +111,7 @@ checkpoints, M2 DataFrame transformations, XGBoost and a local MLflow registry.
 They do **not** emulate Databricks Auto Loader, Unity Catalog, Lakeflow, Jobs,
 Model Serving or S3.
 M4 focused offline tests: `PYTHONPATH=src python -m unittest discover -s tests -p test_m4.py -v`
-(8 passed); search and LLM are mocked. See [M4 evidence](docs/m4-evidence.md).
+(11 passed after the response-validation fix); search and LLM are mocked. See [M4 evidence](docs/m4-evidence.md).
 
 ## Documentation
 

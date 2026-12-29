@@ -73,6 +73,9 @@ supports JSON schema structured outputs from the printed list or Serving UI.
 Do not choose an embedding model or the M3 risk endpoint. Set
 `llm_endpoint` to that name, action to EVALUATE, and Run all.
 The notebook uses the existing endpoint, not a new chat endpoint.
+For the verified accessible GPT-OSS endpoint use `databricks-gpt-oss-20b`;
+requests allow up to 2,048 tokens and use low reasoning effort for GPT-OSS.
+Finish reason and token usage are printed for diagnosis.
 Four live inference calls are expected; two cases abstain without inference.
 If structured outputs are unsupported, choose a supported existing chat model.
 Do not claim a pass until the acceptance report confirms it.
@@ -89,7 +92,11 @@ Do not claim a pass until the acceptance report confirms it.
 The evaluation checks expected fixture evidence, required policy citation,
 data IDs, permitted action, schema, and no inference on abstentions. It
 does not prove every natural-language claim true or cover all attacks.
-Summaries are qualitative; exact values are displayed separately.
+Summaries may cite exact record identifiers, ISO dates and numeric values,
+including deterministically rounded risk probability/threshold displays.
+Unsupported digit-bearing references fail validation. This literal-level
+check cannot prove that a sentence assigns a value to the correct field;
+inspect the prose against the authoritative evidence ledger.
 The MLflow run logs per-case outcomes, metrics and the
 `m4-evaluation.json` artifact; trace spans cover the retrieval, data
 tool and LLM calls. Inspect the traces and actual summaries manually.

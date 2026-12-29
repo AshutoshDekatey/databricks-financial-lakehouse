@@ -103,13 +103,24 @@ def retrieve(query):
 @mlflow.trace(name="structured_model_response", span_type="LLM")
 def generate(payload):
     global live_calls
+    # Avoid mutating the caller's payload; this parameter is model-specific.
+    payload = dict(payload)
+    if llm_endpoint.startswith("databricks-gpt-oss"):
+        payload["reasoning_effort"] = "low"
     live_calls += 1
     result = w.api_client.do("POST", "/serving-endpoints/" + quote(llm_endpoint, safe="") + "/invocations",
                              body=payload)
-    message = result["choices"][0]["message"]["content"]
-    if not isinstance(message, str):
-        raise ValueError("Expected chat endpoint to return JSON text.")
+    choice = result["choices"][0]
+    reason = choice.get("finish_reason")
+    print("Finish reason:", reason)
+    print("Token usage:", result.get("usage"))
+    if reason not in (None, "stop"):
+        raise ValueError(f"Chat generation did not complete normally: finish_reason={reason}")
+    message = choice["message"]["content"]
+    if not isinstance(message, str) or not message.strip():
+        raise ValueError("Expected non-empty JSON text from the chat endpoint.")
     return message
+
 
 @mlflow.trace(name="financial_investigation", span_type="CHAIN")
 def run_investigation(question):
