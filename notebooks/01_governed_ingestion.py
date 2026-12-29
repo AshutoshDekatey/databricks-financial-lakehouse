@@ -1,10 +1,22 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # MAGIC %md
 # MAGIC # M1 — Governed ingestion and reconciliation
 # MAGIC Run each stage separately: batch1, batch2, batch3, replay.
 # MAGIC Use a new run_id for a fresh test. Do not delete or overwrite input files.
 
 # COMMAND ----------
+
+# MAGIC %sql
+# MAGIC CREATE VOLUME IF NOT EXISTS workspace.default.fi_landing;
+# MAGIC
+# MAGIC CREATE VOLUME IF NOT EXISTS workspace.default.fi_checkpoint;
+
+# COMMAND ----------
+
 import json
 import sys
 from pathlib import Path
@@ -28,6 +40,16 @@ dbutils.widgets.text("run_id", "demo01")
 dbutils.widgets.dropdown("stage", "batch1", ["batch1", "batch2", "batch3", "replay"])
 
 # COMMAND ----------
+
+stage
+
+# COMMAND ----------
+
+# MAGIC %md
+# MAGIC
+
+# COMMAND ----------
+
 catalog = dbutils.widgets.get("catalog")
 schema = dbutils.widgets.get("schema")
 landing_volume = dbutils.widgets.get("landing_volume")
@@ -44,6 +66,7 @@ for volume in dict.fromkeys((landing_volume.rstrip("/"), checkpoint_volume.rstri
     display(spark.sql(f"DESCRIBE VOLUME {c}.{s}.{v}"))
 
 # COMMAND ----------
+
 dbutils.fs.mkdirs(landing)
 dbutils.fs.mkdirs(checkpoint)
 existing = {item.name for item in dbutils.fs.ls(landing)}
@@ -65,8 +88,21 @@ for filename in FILE_NAMES:
         assert dbutils.fs.put(f"{landing}/{filename}", payloads[filename], False)
 
 # COMMAND ----------
+
 p.ingest_files(landing, checkpoint)
 result = verify(p, stage)
 print("M1_ACCEPTANCE=" + json.dumps(result, sort_keys=True))
 display(p.table("gold_settlement").orderBy("settlement_date", "currency", "account_id"))
 display(p.table("quarantine").select("source_file", "raw_json", "reasons"))
+
+# COMMAND ----------
+
+# Deliberately introduce an incorrect settlement amount
+spark.sql(f"""
+    UPDATE {p.name('gold_settlement')}
+    SET amount_minor = amount_minor + 1
+    WHERE currency = 'EUR'
+""")
+
+# Check whether reconciliation detects the error
+print(p.reconcile())

@@ -1,4 +1,16 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# dependencies = [
+#   "xgboost-cpu==3.1.3",
+# ]
+# ///
+# DBTITLE 1,Install xgboost-cpu
+# MAGIC %pip install xgboost-cpu==3.1.3
+
+# COMMAND ----------
+
 # MAGIC %md
 # MAGIC # M3 — Point-in-time features, XGBoost and MLflow
 # MAGIC Read M2's verified Silver events, generate explicitly synthetic training
@@ -7,6 +19,7 @@
 # MAGIC If a dependency is missing, see docs/m3-acceptance.md before proceeding.
 
 # COMMAND ----------
+
 import importlib.metadata as metadata
 import json
 import sys
@@ -38,6 +51,7 @@ dbutils.widgets.text("m2_run_id", "demo02")
 dbutils.widgets.text("run_id", "demo03")
 
 # COMMAND ----------
+
 catalog = identifier(dbutils.widgets.get("catalog"))
 m2_schema = target_schema(dbutils.widgets.get("m2_run_id"))
 run_id = identifier(dbutils.widgets.get("run_id"))
@@ -66,6 +80,7 @@ features = point_in_time_features(all_payments)
 assert features.select("transaction_id").distinct().count() == features.count()
 
 # COMMAND ----------
+
 # UC Delta feature table with an informational primary key and explicit duplicate check.
 # Do not include the label or raw finalized status in the feature table.
 feature_name = name("payment_features")
@@ -103,6 +118,7 @@ display(pd.DataFrame({"feature": FEATURES,
                      }).sort_values("xgboost_gain", ascending=False))
 
 # COMMAND ----------
+
 # Register only after the fixed synthetic holdout checks pass.
 mlflow.set_registry_uri("databricks-uc")
 mlflow.autolog(disable=True)
@@ -146,6 +162,7 @@ with mlflow.start_run(run_name=f"payment-exception-{run_id}") as run:
     run_uuid = run.info.run_id
 
 # COMMAND ----------
+
 # Load the EXACT registered version and verify probability parity.
 registered = mlflow.pyfunc.load_model(f"models:/{model_name}/{version.version}")
 loaded_probs = verify_probabilities(registered.predict(X_sample), len(X_sample))

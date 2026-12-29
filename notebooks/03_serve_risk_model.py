@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # MAGIC %md
 # MAGIC # M3 — Temporary model-serving endpoint
 # MAGIC Run PREVIEW first. CREATE provisions the smallest CPU endpoint with
@@ -7,6 +11,7 @@
 # MAGIC Free Edition quotas apply; do not create a paid endpoint without approval.
 
 # COMMAND ----------
+
 import json
 import sys
 from pathlib import Path
@@ -29,6 +34,7 @@ dbutils.widgets.text("run_id", "demo03")
 dbutils.widgets.dropdown("action", "PREVIEW", ["PREVIEW", "CREATE", "TEST", "DELETE"])
 
 # COMMAND ----------
+
 catalog = identifier(dbutils.widgets.get("catalog"))
 run_id = identifier(dbutils.widgets.get("run_id"))
 schema = f"fi_m3_{run_id}"
@@ -46,6 +52,7 @@ except NotFound:
 
 def check_endpoint():
     assert endpoint is not None, "Endpoint does not exist. Select CREATE first."
+    assert endpoint.config is not None, "Endpoint configuration not available yet; wait for Ready in Serving."
     entities = endpoint.config.served_entities or []
     assert len(entities) == 1 and entities[0].entity_name == model_name, "Unexpected endpoint owner/model."
     assert str(entities[0].entity_version) == version, "Endpoint version differs; do not query another version."
@@ -87,6 +94,7 @@ elif action == "DELETE":
         print("M3_ENDPOINT_DELETED: already absent")
     else:
         # Deletion is an explicit operator action; verify it is our model even if alias moved.
+        assert endpoint.config is not None, "Endpoint configuration not available yet; wait for Ready before DELETE."
         entities = endpoint.config.served_entities or []
         assert len(entities) == 1 and entities[0].entity_name == model_name
         w.serving_endpoints.delete(endpoint_name)
