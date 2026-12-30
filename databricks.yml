@@ -1,0 +1,39 @@
+# Declarative Automation Bundle. No pipeline, endpoint, or cluster is created.
+# The dev deployment verifies the existing, already accepted M1–M4 resources.
+bundle:
+  name: financial-intelligence-platform
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog containing the existing demo tables
+    default: workspace
+  m1_schema:
+    description: Existing schema containing the M1 prefixed Delta tables
+    default: default
+  m1_run_id:
+    description: Existing accepted M1 identifier
+    default: demo01
+  m2_run_id:
+    description: Existing accepted M2 identifier
+    default: demo02
+  m3_run_id:
+    description: Existing accepted M3 identifier
+    default: demo03
+  m4_run_id:
+    description: Existing accepted M4 identifier
+    default: demo04
+  llm_endpoint:
+    description: Existing structured-output chat endpoint (not a new deployment)
+    default: databricks-gpt-oss-20b
+
+targets:
+  dev:
+    default: true
+    mode: development
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    run_as:
+      user_name: ${workspace.current_user.userName}

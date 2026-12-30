@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 development — M5
+
+- Record owner-verified M4 native vector evaluation (6/6, four live LLM calls).
+- Add a user-scoped Declarative Automation Bundle with a manual-only serverless Job.
+- Verify existing M1/M2 reconciled snapshots, M3 registered model version and score consistency, M4 corpus and index readiness, then run the original native M4 evaluation.
+- Add read-only cleanup audit, redeployment check instructions and focused local regression coverage. Databricks bundle deployment acceptance pending.
+
 ## 0.2.0 development — M4 citation-schema fix
 
 - Record the owner's 5/6 native search and live LLM evaluation.

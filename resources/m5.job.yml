@@ -1,0 +1,39 @@
+resources:
+  jobs:
+    platform_acceptance:
+      name: FI M5 - Platform Acceptance
+      description: Read-only verification of accepted M1–M3 data and registry followed by live M4 vector RAG evaluation.
+      max_concurrent_runs: 1
+      timeout_seconds: 1800
+      tags:
+        project: financial-intelligence-platform
+        milestone: M5
+      # Intentionally no schedule, trigger, cluster, or automatic retries.
+      # Omitting clusters for notebook tasks selects serverless Jobs compute.
+      tasks:
+        - task_key: verify_data_and_model
+          notebook_task:
+            notebook_path: ../notebooks/05_verify_platform.py
+            base_parameters:
+              catalog: ${var.catalog}
+              m1_schema: ${var.m1_schema}
+              m1_run_id: ${var.m1_run_id}
+              m2_run_id: ${var.m2_run_id}
+              m3_run_id: ${var.m3_run_id}
+              m4_run_id: ${var.m4_run_id}
+          max_retries: 0
+        - task_key: evaluate_native_ai
+          depends_on:
+            - task_key: verify_data_and_model
+          run_if: ALL_SUCCESS
+          notebook_task:
+            notebook_path: ../notebooks/04_investigate.py
+            base_parameters:
+              catalog: ${var.catalog}
+              m2_run_id: ${var.m2_run_id}
+              m3_run_id: ${var.m3_run_id}
+              run_id: ${var.m4_run_id}
+              llm_endpoint: ${var.llm_endpoint}
+              retrieval_mode: VECTOR
+              action: EVALUATE
+          max_retries: 0

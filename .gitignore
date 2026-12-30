@@ -12,3 +12,6 @@ spark-warehouse/
 
 mlruns/
 mlflow.db
+
+.databricks/
+.databrickscfg

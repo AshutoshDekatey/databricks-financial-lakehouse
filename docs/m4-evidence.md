@@ -73,3 +73,19 @@ OK
 
 Notebook and Python source compilation passed. Full live acceptance
 and resource cleanup remain pending.
+
+## Final Databricks acceptance — owner verified 2026-12-30
+
+The owner reported successful live native search and LLM execution after
+the citation-schema fix. All four LLM calls finished normally; the two
+abstention cases issued no LLM call. The supplied acceptance output was:
+
+```json
+{"cases":[{"actual":"ANSWERED","case":"correction","expected":"ANSWERED","live_calls":1,"passed":true},{"actual":"ANSWERED","case":"settlement","expected":"ANSWERED","live_calls":1,"passed":true},{"actual":"ANSWERED","case":"quality","expected":"ANSWERED","live_calls":1,"passed":true},{"actual":"ANSWERED","case":"risk","expected":"ANSWERED","live_calls":1,"passed":true},{"actual":"INSUFFICIENT_EVIDENCE","case":"missing","expected":"INSUFFICIENT_EVIDENCE","live_calls":0,"passed":true},{"actual":"INSUFFICIENT_EVIDENCE","case":"injection","expected":"INSUFFICIENT_EVIDENCE","live_calls":0,"passed":true}],"live_calls":4,"mode":"VECTOR","native_ai_search_verified":true,"passed":6,"status":"PASS","total":6}
+```
+
+Native AI Search, structured chat output, evidence validation, refusal
+and MLflow evaluation were exercised. The MLflow context-tag warning
+did not prevent acceptance. This is a six-case synthetic demonstration,
+not a production accuracy or security benchmark. Search cleanup is
+pending separate confirmation and deferred until the M5 integrated run.
