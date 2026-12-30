@@ -87,5 +87,6 @@ abstention cases issued no LLM call. The supplied acceptance output was:
 Native AI Search, structured chat output, evidence validation, refusal
 and MLflow evaluation were exercised. The MLflow context-tag warning
 did not prevent acceptance. This is a six-case synthetic demonstration,
-not a production accuracy or security benchmark. Search cleanup is
-pending separate confirmation and deferred until the M5 integrated run.
+not a production accuracy or security benchmark. Search cleanup was deferred until M5. The owner's subsequent M5 cleanup
+audit confirmed both the M4 search endpoint and index are absent; see
+[M5 evidence](m5-evidence.md).

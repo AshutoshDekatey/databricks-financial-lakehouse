@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 development — milestone completion evidence
+
+- Record the owner-reported successful M5 bundle redeployment with unchanged Job ID, and the failed reconciliation gate that skipped the dependent AI task.
+- Preserve the owner's successful resource cleanup audit (M2 paused, M3/M4 endpoints and index absent, M5 Job absent or idle).
+- Record owner-reported completion without inventing the repaired Job's missing per-task outputs; external S3 connectivity remains unverified.
+
 ## 0.2.0 development — M5
 
 - Record owner-verified M4 native vector evaluation (6/6, four live LLM calls).
