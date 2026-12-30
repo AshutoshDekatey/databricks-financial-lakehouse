@@ -4,6 +4,8 @@ Independent engineering portfolio project built on the
 [verified v0.1 Financial Data Lakehouse](docs/versions/v0.1-readme.md).
 Uses deterministic synthetic financial transactions, never real customer data.
 
+**New to the project?** Start with the [ELI5 engineering walkthrough](docs/eli5-guide.md): follow a real fixture payment through all five milestones, with architectural maps, code excerpts, expected tables, failure analysis, read-only SQL and self-check exercises.
+
 **Current delivery: v0.2 engineering milestone completion — M1–M4 owner verified, M5 bundle deployment/redeployment and cleanup owner verified.**
 M1 and M2 accepted by the project owner on managed Unity Catalog storage; M3 training/serving and endpoint deletion verified by the owner; M4 native AI Search and live LLM evaluation accepted (6/6, four live calls). M5 completion reported by the owner; the exact repaired run's per-task output was not supplied. See [M5 evidence](docs/m5-evidence.md).
 
@@ -128,6 +130,8 @@ M5 combined focused local execution: `PYTHONPATH=src python -m unittest discover
 See [M5 evidence](docs/m5-evidence.md) for the owner-reported Databricks deployment/redeployment and cleanup. Local YAML parsing alone is not a Databricks bundle deployment test.
 
 ## Documentation
+
+- [ELI5 engineering walkthrough (start here)](docs/eli5-guide.md)
 
 - [M5 bundle deployment, acceptance and cleanup](docs/m5-acceptance.md)
 - [M5 execution evidence](docs/m5-evidence.md)

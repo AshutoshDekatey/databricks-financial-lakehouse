@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0 development — ELI5 learning guide
+
+- Add a detailed case-driven engineering walkthrough of M1–M5, exact fixture data, code excerpts, verified outputs and known limitations, safe inspection SQL, real failure analysis and reasoning exercises.
+
 ## 0.2.0 development — milestone completion evidence
 
 - Record the owner-reported successful M5 bundle redeployment with unchanged Job ID, and the failed reconciliation gate that skipped the dependent AI task.
